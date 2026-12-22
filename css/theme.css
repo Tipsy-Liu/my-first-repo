@@ -790,8 +790,8 @@ img{max-width:100%;height:auto;display:block}
 .food-detail{
   position:absolute;right:var(--pad);bottom:calc(var(--frame-bottom) + 26px);z-index:8;
   width:min(420px,38vw);max-height:72vh;overflow:auto;overscroll-behavior:contain;
-  padding:16px 19px 15px;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;
-  transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s;
+  padding:16px 19px 15px;opacity:0;visibility:hidden;transform:translateY(6px);pointer-events:none;
+  transition:opacity .22s var(--ease),transform .22s var(--ease),visibility .22s;
   scrollbar-width:thin;scrollbar-color:rgba(231,194,126,.5) transparent;
 }
 .food-detail::-webkit-scrollbar{width:4px}
