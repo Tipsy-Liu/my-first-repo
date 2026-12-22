@@ -2932,3 +2932,233 @@ strong,b{font-weight:600}
     drop-shadow(0 5px 10px rgba(0,0,0,.86));
   }
 }
+
+/* ================================================================
+   P7 小屏矮视口适配（iPhone SE 375×667 / 320×568）
+   —— 移动端隐藏版权条后释放底部空间；收紧纵向留白与字号，不改结构、不删正文
+   ================================================================ */
+@media (max-width:900px){
+  .shot-bottom{display:none}
+}
+@media (max-width:760px) and (max-height:720px){
+  :root{--frame-top:calc(var(--topbar-h) + 12px + env(safe-area-inset-top,0px))}
+  .shot-main{padding-bottom:4px}
+  .shot-title:not(.shot-title--brush){line-height:1.18!important}
+  .shot-title--xl{font-size:clamp(1.9rem,7.6vw,2.7rem)}
+  .shot-title--lg{font-size:clamp(1.5rem,6.4vw,2rem)}
+  .shot-title--md{font-size:clamp(1.24rem,5.3vw,1.62rem)}
+  .shot-lead{font-size:12.8px;line-height:1.58;margin-top:7px}
+  .subtitle{font-size:12.4px;line-height:1.6;margin-top:7px}
+  .shot-sub{font-size:12.4px;line-height:1.55;margin-top:6px}
+  .shot-actions{gap:6px;margin-top:9px}
+  .btn{min-height:44px;padding:0 13px;font-size:12.5px}
+  .btn--sm{padding:0 11px;font-size:12px}
+  .note-line{font-size:11.6px;line-height:1.56}
+  .note-line b{font-size:10.5px;padding:1px 6px;margin-right:6px}
+  .glass-panel{padding:10px 12px}
+
+  .band-grid,.datum-grid,.timeline-band,.envelope-grid{gap:7px;margin-top:8px}
+  .band-item,.gift-item{padding:10px 12px}
+  .band-item .item-no,.item-no{font-size:10.5px;margin-bottom:3px}
+  .band-item h3{font-size:1.02rem;margin-bottom:4px}
+  .band-item p,.gift-item p{font-size:12px;line-height:1.58}
+  .datum{padding:10px 12px}
+  .datum strong{font-size:2rem}
+  .datum h3{font-size:15px;margin:5px 0 3px}
+  .datum p{font-size:12px;line-height:1.58}
+  .datum-foot,.storage-foot,.folk-foot,.pass-foot,.names-foot,.countdown-foot{margin-top:8px;gap:7px}
+
+  .timeline-step{padding:8px 10px 9px}
+  .timeline-step h3{font-size:15px;margin-bottom:2px}
+  .timeline-step p{font-size:11.8px;line-height:1.52}
+  .step-day{font-size:10.5px;margin-bottom:2px}
+  .howto-steps .band-item{padding:9px 11px}
+  .howto-steps .band-item h3{font-size:14px}
+  .howto-steps .band-item p{font-size:11.5px;line-height:1.55}
+
+  .vol-close{padding:9px 11px 10px;gap:7px;margin-top:8px}
+  .vol-close .vc-copy{min-width:0}
+  .vc-kicker{font-size:10px;margin-bottom:1px}
+  .vc-seal{width:18px;height:18px;font-size:12px;margin-right:6px}
+  .vc-answer{font-size:12px;line-height:1.58}
+  .vc-next{font-size:11.5px;line-height:1.5;margin-top:3px}
+  .vol-close .shot-actions .btn{flex:1 1 auto}
+  .shot-notes{margin-top:6px}
+  .shot-notes summary{min-height:40px;font-size:11.5px}
+
+  .storage-list{padding:9px 11px;gap:6px;margin-top:8px}
+  .storage-row{grid-template-columns:60px minmax(0,1fr) 84px;gap:7px}
+  .storage-name{font-size:12px}
+  .storage-val{font-size:10.5px}
+  .storage-track{height:6px}
+  .storage-foot .note-line,.folk-foot .note-line,.datum-foot .note-line{font-size:11.4px;line-height:1.52}
+
+  /* 第伍卷 · 一名两称：压缩表格行高，让七行在矮屏里完整可读 */
+  .shot--names .shot-lead{font-size:11.8px;line-height:1.45;margin-top:5px}
+  .shot--names .table-wrap{max-height:31svh;margin-top:5px;padding:2px 4px 3px}
+  .shot--names .data-table{font-size:11.3px;line-height:1.4}
+  .shot--names .data-table th,.shot--names .data-table td{padding:3px 7px}
+  .shot--names .data-table tbody th{font-size:11.8px}
+  .shot--names .table-hint{margin-top:3px;font-size:10.5px}
+  .shot--names .names-foot{margin-top:5px;gap:5px}
+  .shot--names .vol-close{padding:7px 10px 8px;gap:6px;margin-top:0}
+  .shot--names .vc-answer{font-size:11.6px;line-height:1.52}
+
+  /* 第叁卷 · 倒推二十天：小注展开改为浮层，不再把正文顶出顶栏 */
+  .shot--countdown .countdown-foot{position:relative}
+  .shot--countdown .origin-brief[open] > p{
+    position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;
+    margin:0;padding:9px 11px;max-height:30svh;overflow:auto;
+    border:1px solid rgba(231,194,126,.55);border-left:3px solid var(--gold);
+    background:rgba(12,6,4,.96);box-shadow:0 14px 32px -12px rgba(0,0,0,.95);
+    font-size:11.4px;line-height:1.56;color:var(--ink-2);
+  }
+
+  /* 第玖卷 · 六件同做：矮屏保持两列，六张卡片不堆成单列 */
+  .common-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+  .common-item{padding:7px 9px}
+  .common-item .item-no{font-size:9.6px;margin-bottom:2px}
+  .common-item h3{font-size:14px;margin-bottom:2px}
+  .common-item p{font-size:11px;line-height:1.44}
+
+  /* 第玖卷 · 引用与来源：横向滚动卡片内部消化高度，底部按钮不再被 HUD 压住 */
+  .refs-head{gap:2px}
+  .brush-title--refs .brush-title-img{width:min(52vw,210px)}
+  .refs-head .shot-lead{font-size:11.6px;line-height:1.5}
+  .refs-grid{flex:1 1 0;min-height:0;margin-top:6px;padding-bottom:4px;align-items:stretch}
+  .ref-card{height:auto;max-height:100%;padding:9px 10px 8px}
+  .ref-card h3{font-size:1.08rem;margin-bottom:4px;padding-bottom:4px}
+  .ref-list{gap:4px}
+  .ref-list li{font-size:11.8px;line-height:1.52}
+  .ref-note{font-size:11px;line-height:1.48;margin-top:5px;padding-top:5px}
+  .refs-foot{margin-top:6px;gap:5px}
+  .refs-foot .shot-actions{gap:5px;flex-wrap:wrap;overflow:visible;width:100%;padding-bottom:0}
+  .refs-foot .btn{flex:1 1 auto;min-height:44px;padding:0 10px;font-size:11.6px;white-space:nowrap}
+
+  /* 第玖卷 · 表述说明：两张边界卡片与收束段落收紧 */
+  .notes-grid{gap:7px;margin-top:8px}
+  .note-card{padding:9px 11px}
+  .note-card h3{font-size:1.08rem;margin-bottom:3px}
+  .note-card p{font-size:11.8px;line-height:1.56}
+  .notes-foot{margin-top:8px;gap:6px}
+  .notes-foot .note-line{font-size:11.6px;line-height:1.55}
+
+  /* 第玖卷 · 三句话与附表：三张结论卡不被 flex 压扁；展开附表时收起底部金句并限制表高 */
+  .three-lines{flex:none;gap:6px;margin-top:6px;padding-bottom:5px}
+  .three-line{padding:7px 9px}
+  .three-line .item-no{font-size:9.6px;margin-bottom:2px}
+  .three-line p{font-size:11px;line-height:1.42}
+  .summary-head .shot-lead{font-size:11.8px;line-height:1.5;margin-top:4px}
+  .summary-details{margin-top:5px}
+  .summary-details summary{min-height:40px;font-size:11.8px;padding:0 10px}
+  .summary-details .table-wrap{max-height:min(30svh,calc(100svh - 430px));margin-top:4px;padding:2px 4px 3px}
+  .summary-details .data-table{font-size:11px;line-height:1.42}
+  .summary-details .data-table th,.summary-details .data-table td{padding:4px 6px}
+  .summary-details .table-hint{font-size:10px;margin-top:3px}
+  .summary-foot{margin-top:6px;padding:6px 9px 7px}
+  .summary-foot .insight{font-size:11.2px;line-height:1.48}
+  .summary-panel:has(.summary-details[open]) .summary-foot{display:none}
+  .summary-panel:has(.summary-details[open]) .summary-details .table-wrap{max-height:min(30svh,calc(100svh - 420px))}
+}
+
+@media (max-width:760px) and (max-height:600px){
+  :root{--frame-top:calc(var(--topbar-h) + 8px + env(safe-area-inset-top,0px))}
+  .shot-top .slate{font-size:10px;line-height:1.25;letter-spacing:.06em}
+  .shot-main{padding-bottom:2px}
+  .shot-title--md{font-size:1.12rem;line-height:1.14!important}
+  .shot-title--lg{font-size:1.34rem;line-height:1.14!important}
+  .shot-title--xl{font-size:1.7rem;line-height:1.1!important}
+  .shot-lead{font-size:11.4px;line-height:1.44;margin-top:4px}
+  .subtitle{font-size:11.2px;line-height:1.46;margin-top:4px}
+  .shot-sub{font-size:11.2px;line-height:1.42;margin-top:4px}
+  .shot-actions{margin-top:5px;gap:5px}
+  .btn--sm{padding:0 9px;font-size:11.5px}
+  .note-line{font-size:10.9px;line-height:1.46}
+  .note-line b{font-size:9.8px;padding:0 5px 1px;margin-right:5px}
+  .glass-panel{padding:8px 10px}
+
+  .band-grid,.datum-grid,.timeline-band,.envelope-grid{gap:6px;margin-top:5px;padding-top:0;padding-bottom:4px}
+  .band-item,.gift-item{padding:8px 10px}
+  .band-item .item-no,.item-no{font-size:9.8px;margin-bottom:2px}
+  .band-item h3{font-size:14px;margin-bottom:2px}
+  .band-item p,.gift-item p{font-size:11.2px;line-height:1.46}
+  .datum{padding:8px 10px}
+  .datum strong{font-size:1.7rem}
+  .datum h3{font-size:13.6px;margin:3px 0 2px}
+  .datum p{font-size:10.8px;line-height:1.44}
+  .datum-foot,.storage-foot,.folk-foot,.pass-foot,.names-foot,.countdown-foot{margin-top:5px;gap:5px}
+
+  .timeline-step{padding:6px 8px 7px}
+  .timeline-step h3{font-size:13.8px;margin-bottom:1px}
+  .timeline-step p{font-size:10.8px;line-height:1.42}
+  .step-day{font-size:9.8px;margin-bottom:1px}
+  .howto-steps .band-item{padding:8px 10px}
+  .howto-steps .band-item h3{font-size:13.4px}
+  .howto-steps .band-item p{font-size:10.8px;line-height:1.44}
+
+  .vol-close{padding:6px 9px 7px;gap:5px;margin-top:5px}
+  .vc-kicker{font-size:9.5px;margin-bottom:0}
+  .vc-seal{width:16px;height:16px;font-size:11px;margin-right:4px}
+  .vc-answer{font-size:11px;line-height:1.46}
+  .vc-next{display:none}
+  .vol-close .shot-actions{gap:5px}
+  .shot-notes{margin-top:4px}
+  .shot-notes summary{min-height:32px;font-size:10.5px;padding-top:4px;padding-bottom:4px}
+
+  .storage-list{padding:6px 9px;gap:4px;margin-top:5px}
+  .storage-row{grid-template-columns:54px minmax(0,1fr) 76px;gap:5px}
+  .storage-name{font-size:11px}
+  .storage-val{font-size:9.8px}
+  .storage-track{height:5px}
+  .storage-foot .note-line,.folk-foot .note-line,.datum-foot .note-line{font-size:10.6px;line-height:1.45}
+
+  /* 三只红包：矮屏压低卡片高度，保留完整翻面与提示 */
+  .envelope-grid{padding-top:2px;padding-bottom:4px}
+  .envelope{height:min(46svh,260px)}
+  .env-title{font-size:1.06rem}
+  .env-hint{margin-top:5px;font-size:11px}
+  .env-note{margin-top:6px;font-size:10.8px;line-height:1.5}
+
+  /* 一名两称：极小屏仍完整显示七行与卷末答问 */
+  .shot--names .shot-lead{font-size:10.9px;line-height:1.4;margin-top:3px}
+  .shot--names .table-wrap{margin-top:3px;padding:1px 3px 2px}
+  .shot--names .data-table{font-size:10.5px;line-height:1.34}
+  .shot--names .data-table th,.shot--names .data-table td{padding:2px 6px}
+  .shot--names .data-table tbody th{font-size:11px}
+  .shot--names .table-hint{margin-top:2px;font-size:10px}
+  .shot--names .names-foot{margin-top:4px;gap:4px}
+  .shot--names .vol-close{padding:6px 9px 7px}
+  .shot--names .vc-answer{font-size:11px;line-height:1.46}
+
+  .common-grid{gap:5px;margin-top:5px}
+  .common-item{padding:6px 8px}
+  .common-item .item-no{font-size:9px}
+  .common-item h3{font-size:13px}
+  .common-item p{font-size:10.4px;line-height:1.4}
+  .notes-grid{gap:5px;margin-top:5px}
+  .note-card{padding:7px 9px}
+  .note-card h3{font-size:13.4px;margin-bottom:2px}
+  .note-card p{font-size:10.8px;line-height:1.45}
+  .notes-foot{margin-top:5px;gap:4px}
+  .notes-foot .note-line{font-size:10.6px;line-height:1.45}
+
+  .refs-head .shot-lead{font-size:10.8px;line-height:1.42}
+  .brush-title--refs .brush-title-img{width:min(46vw,170px)}
+  .ref-card h3{font-size:1rem}
+  .ref-list li{font-size:10.6px;line-height:1.42}
+  .ref-note{font-size:10.2px;line-height:1.4}
+  .summary-head .shot-lead{font-size:11px;line-height:1.42}
+  .three-line{padding:6px 8px}
+  .three-line p{font-size:10.4px;line-height:1.38}
+  .summary-details summary{min-height:36px;font-size:11px}
+  .summary-panel .summary-details .table-wrap{max-height:min(28svh,calc(100svh - 400px))}
+  .palette-item{padding:6px 8px}
+  .palette-dot{margin-bottom:2px}
+  .palette-item h3{font-size:14px;margin-bottom:1px}
+  .palette-item p:not(.palette-role){font-size:10.4px;line-height:1.4}
+  .era-list{max-height:32svh;padding:7px 9px}
+  .era-row{padding:5px 0}
+  .wish-wall{max-height:21svh;min-height:92px}
+  .wish-box{padding:8px 9px}
+  .wish-copy .subtitle{font-size:11.2px;line-height:1.48}
+}

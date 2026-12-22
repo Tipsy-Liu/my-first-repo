@@ -68,11 +68,6 @@ body{
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   position:relative;
 }
-/* 拼接背景：八张照片接成一条，整页铺满；用 cover 等比缩放，避免随页面变长被纵向拉伸 */
-.bg{
-  position:absolute;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;
-  background:url(../images/anhui_bg_montage_blurred.jpg) center / cover no-repeat;
-}
 p{margin:0 0 1.15em;max-width:var(--measure)}
 h1,h2,h3,h4{margin:0;font-weight:400;line-height:var(--lh-tight);letter-spacing:.02em}
 em,i{font-style:normal}
