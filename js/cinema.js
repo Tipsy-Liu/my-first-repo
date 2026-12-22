@@ -112,6 +112,9 @@
           el.removeAttribute('aria-hidden');
           try { el.inert = false; } catch (e) {}
           if (el.hasAttribute('inert')) el.removeAttribute('inert');
+          /* 小屏镜内可滚动：进入镜头时回到顶部，避免沿用上一轮滚动位置 */
+          var frames = el.querySelectorAll('.shot-frame');
+          for (var fi = 0; fi < frames.length; fi++) frames[fi].scrollTop = 0;
         } else {
           el.setAttribute('aria-hidden', 'true');
           try { el.inert = true; } catch (e) {}
@@ -132,6 +135,19 @@
         d.classList.toggle('is-on', on);
         if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
       });
+      /* 移动端圆点轨道可横向滑动：把当前镜头点滚到轨道中央 */
+      if (hudDots && dots[nearest] && hudDots.scrollWidth > hudDots.clientWidth + 1) {
+        var curDot = dots[nearest];
+        var dotRect = curDot.getBoundingClientRect();
+        var trackRect = hudDots.getBoundingClientRect();
+        var dotLeft = hudDots.scrollLeft + (dotRect.left - trackRect.left) - (trackRect.width - dotRect.width) / 2;
+        dotLeft = Math.max(0, Math.min(hudDots.scrollWidth - hudDots.clientWidth, dotLeft));
+        if (hudDots.scrollTo) {
+          /* 即时跟随：快速滚动时不让上一枚圆点的平滑滚动排队拖慢当前点 */
+          try { hudDots.scrollTo({ left: dotLeft, behavior: 'auto' }); }
+          catch (e) { hudDots.scrollLeft = dotLeft; }
+        } else { hudDots.scrollLeft = dotLeft; }
+      }
     }
     if (hudTc) {
       var sec = s * 11;
@@ -145,8 +161,17 @@
   function goShot(i, smoothScroll) {
     i = clamp(i, 0, n - 1);
     var target = Math.round(reelTop + i * unit);
+    if (!smoothScroll || prefersReduce()) {
+      /* 深度链接首屏定位与 HUD 跳转必须即时落位：CSS scroll-behavior:smooth 会让 behavior:'auto' 也变慢滑 */
+      var root = document.documentElement;
+      var prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, target);
+      root.style.scrollBehavior = prev;
+      return;
+    }
     try {
-      window.scrollTo({ top: target, behavior: (smoothScroll && !prefersReduce()) ? 'smooth' : 'auto' });
+      window.scrollTo({ top: target, behavior: 'smooth' });
     } catch (e) {
       window.scrollTo(0, target);
     }
@@ -221,6 +246,18 @@
   });
 
   /* ---------- 键盘切镜：方向键 / PageUp / PageDown / Home / End ---------- */
+  function activeScrollFrame() {
+    if (activeIdx < 0 || !shots[activeIdx]) return null;
+    var frames = shots[activeIdx].querySelectorAll('.shot-frame');
+    for (var fi = 0; fi < frames.length; fi++) {
+      var fr = frames[fi];
+      if (!fr.getClientRects().length) continue;
+      var oy = window.getComputedStyle ? window.getComputedStyle(fr).overflowY : '';
+      if (oy === 'auto' || oy === 'scroll') return fr;
+    }
+    return null;
+  }
+
   document.addEventListener('keydown', function (e) {
     if (!isCinema || prefersReduce()) return;
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -228,7 +265,26 @@
     var t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], dialog[open]')) return;
     var k = e.key;
-    if ((k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Home' || k === 'End') && t && t.closest && t.closest('[role="tablist"], [role="tab"], [data-sankey]')) return;
+    /* 标签栏与桑基图内部自行处理方向键 / Home / End，避免同时切镜 */
+    if (t && t.closest && t.closest('[role="tablist"], [role="tab"], [data-sankey]')) return;
+
+    /* 小屏镜内可滚动：先把本镜内容读到底，再切到下一镜 */
+    var frame = activeScrollFrame();
+    if (frame && (k === 'ArrowDown' || k === 'PageDown') && frame.scrollTop + frame.clientHeight < frame.scrollHeight - 2) {
+      e.preventDefault();
+      var stepDown = Math.max(160, Math.round(frame.clientHeight * 0.8));
+      try { frame.scrollBy({ top: stepDown, behavior: 'smooth' }); }
+      catch (errDown) { frame.scrollTop += stepDown; }
+      return;
+    }
+    if (frame && (k === 'ArrowUp' || k === 'PageUp') && frame.scrollTop > 2) {
+      e.preventDefault();
+      var stepUp = Math.max(160, Math.round(frame.clientHeight * 0.8));
+      try { frame.scrollBy({ top: -stepUp, behavior: 'smooth' }); }
+      catch (errUp) { frame.scrollTop -= stepUp; }
+      return;
+    }
+
     var next = null;
     if (k === 'ArrowDown' || k === 'PageDown' || k === 'ArrowRight') next = Math.min(n - 1, activeIdx + 1);
     else if (k === 'ArrowUp' || k === 'PageUp' || k === 'ArrowLeft') next = Math.max(0, activeIdx - 1);

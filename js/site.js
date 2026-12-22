@@ -650,8 +650,8 @@
         defs.appendChild(grad);
 
         var g = skEl('g', {
-          'class': 'sk-link', 'data-kind': 'link', 'data-idx': String(i), tabindex: '0', role: 'button', 'aria-pressed': 'false',
-          'aria-label': l.s.label + ' 流向 ' + l.t.label + '，权重 ' + l.v + '。按回车固定查看'
+          'class': 'sk-link', 'data-kind': 'link', 'data-idx': String(i), tabindex: '-1', role: 'button', 'aria-pressed': 'false',
+          'aria-label': l.s.label + ' 流向 ' + l.t.label + '，权重 ' + l.v + '。点按固定查看'
         });
         g.appendChild(skEl('path', { d: d, fill: 'url(#skg' + i + ')', 'class': 'sk-flow' }));
         g.appendChild(skEl('path', { d: d, fill: 'none', stroke: 'transparent', 'stroke-width': '14', 'class': 'sk-hit', 'pointer-events': 'stroke' }));
@@ -660,8 +660,8 @@
 
       skNodes.forEach(function (n) {
         var g = skEl('g', {
-          'class': 'sk-node', 'data-kind': 'node', 'data-id': n.id, tabindex: '0', role: 'button', 'aria-pressed': 'false',
-          'aria-label': n.label + '，' + skCols[n.col].label + '节点，权重 ' + (n.inSum || n.outSum) + '。按回车固定查看'
+          'class': 'sk-node', 'data-kind': 'node', 'data-id': n.id, tabindex: '-1', role: 'button', 'aria-pressed': 'false',
+          'aria-label': n.label + '，' + skCols[n.col].label + '节点，权重 ' + (n.inSum || n.outSum) + '。方向键切换节点，按回车固定查看'
         });
         g.appendChild(skEl('rect', { x: n.x, y: n.y, width: SK_NODEW, height: n.h, rx: '2', 'class': 'sk-bar', fill: skCols[n.col].color }));
         /* 触控热区：条与标签区域加宽，纵向至少 44 单位；不遮挡右侧流带的点击区 */
@@ -679,6 +679,27 @@
       });
 
       var skItems = $$('.sk-node, .sk-link', skSvg);
+      var skNodeEls = $$('.sk-node', skSvg);
+      var skColMembers = skCols.map(function () { return []; });
+      skNodes.forEach(function (n) { if (skColMembers[n.col]) skColMembers[n.col].push(n); });
+      skColMembers.forEach(function (arr) { arr.sort(function (a, b) { return a.y - b.y; }); });
+      var skNodeElsById = {};
+      skNodeEls.forEach(function (g) { skNodeElsById[g.getAttribute('data-id')] = g; });
+      var skTabNode = null;
+      function skSetTabNode(el) {
+        skTabNode = el || null;
+        skNodeEls.forEach(function (g) { g.setAttribute('tabindex', g === skTabNode ? '0' : '-1'); });
+      }
+      function skFocusNodeEl(el) {
+        if (!el) return;
+        skSetTabNode(el);
+        try { el.focus({ preventScroll: true }); } catch (errFocus) {
+          try { el.focus(); } catch (errFocus2) {}
+        }
+      }
+      skItems.forEach(function (g) { g.setAttribute('tabindex', '-1'); });
+      if (skColMembers[0] && skColMembers[0].length) skSetTabNode(skNodeElsById[skColMembers[0][0].id]);
+      else if (skNodeEls.length) skSetTabNode(skNodeEls[0]);
       var skPinned = null, skPreview = null, skHoverFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
       function skKeyOf(sel) { return sel ? sel.kind + ':' + sel.id : ''; }
@@ -801,6 +822,38 @@
         skRender();
       }
 
+      function skMoveNodeFocus(e, node) {
+        var key = e.key, target = null;
+        if (key === 'ArrowLeft' || key === 'ArrowRight') {
+          var ci = node.col + (key === 'ArrowRight' ? 1 : -1);
+          if (ci < 0 || ci >= skColMembers.length) return false;
+          var members = skColMembers[ci];
+          if (!members.length) return false;
+          var cy = node.y + node.h / 2, best = members[0], bestD = Infinity;
+          members.forEach(function (m) {
+            var d = Math.abs((m.y + m.h / 2) - cy);
+            if (d < bestD) { bestD = d; best = m; }
+          });
+          target = skNodeElsById[best.id];
+          if (target) skJumpCol(ci);
+        } else if (key === 'ArrowUp' || key === 'ArrowDown') {
+          var arr = skColMembers[node.col] || [];
+          var idx = arr.indexOf(node);
+          var ni = idx + (key === 'ArrowDown' ? 1 : -1);
+          if (idx < 0 || ni < 0 || ni >= arr.length) return false;
+          target = skNodeElsById[arr[ni].id];
+        } else if (key === 'Home' || key === 'End') {
+          var colArr = skColMembers[node.col] || [];
+          if (!colArr.length) return false;
+          target = skNodeElsById[(key === 'Home' ? colArr[0] : colArr[colArr.length - 1]).id];
+        }
+        if (!target) return false;
+        e.preventDefault();
+        e.stopPropagation();
+        skFocusNodeEl(target);
+        return true;
+      }
+
       skItems.forEach(function (g) {
         var kind = g.getAttribute('data-kind');
         var sel = kind === 'node' ? { kind: 'node', id: g.getAttribute('data-id') } : { kind: 'link', idx: Number(g.getAttribute('data-idx')) };
@@ -817,6 +870,10 @@
           }
         });
         g.addEventListener('focus', function () {
+          if (kind === 'node') {
+            var nodeEl = skNodeElsById[g.getAttribute('data-id')];
+            if (nodeEl) skSetTabNode(nodeEl);
+          }
           skSetPreview(sel);
         });
         g.addEventListener('blur', function () {
@@ -825,9 +882,14 @@
         g.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
+          if (kind === 'node') {
+            var clickNodeEl = skNodeElsById[g.getAttribute('data-id')];
+            if (clickNodeEl) skSetTabNode(clickNodeEl);
+          }
           skTogglePin(sel);
         });
         g.addEventListener('keydown', function (e) {
+          if (kind === 'node' && skMoveNodeFocus(e, skNodeMap[g.getAttribute('data-id')])) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             skTogglePin(sel);
